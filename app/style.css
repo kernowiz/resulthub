@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f5f9;color:#1c2333}
+.server{color:#fff;text-align:center;padding:10px 12px;font-size:15px;letter-spacing:.2px}
+header{background:#14213d;color:#fff;padding:14px 24px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.logo{color:#fca311;font-weight:800;font-size:22px;text-decoration:none}
+header span{opacity:.8;font-size:14px}
+main{max-width:860px;margin:28px auto;padding:0 16px}
+.card{background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 12px rgba(20,33,61,.08)}
+h1{margin:0 0 8px;font-size:26px}
+.muted{color:#5b6475}.small{font-size:13px}
+form{display:flex;gap:10px;margin:20px 0;flex-wrap:wrap}
+input{flex:1;min-width:200px;padding:12px 14px;font-size:17px;border:1px solid #c9cfdb;border-radius:8px;text-transform:uppercase}
+button{padding:12px 22px;font-size:17px;border:0;border-radius:8px;background:#fca311;color:#14213d;font-weight:700;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid #e6e9ef;text-align:left}
+th{background:#f7f8fb;font-weight:600}
+.g{font-weight:800}.gp{color:#1a7f37}.gf{color:#c62828}
+.summary{font-size:18px}
+a{color:#1d4ed8}
+footer{text-align:center;color:#5b6475;font-size:13px;padding:24px}

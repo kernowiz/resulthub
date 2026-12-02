@@ -1,0 +1,63 @@
+# ===== Secrets & credentials (never commit) =====
+*.pem
+*.key
+*.ppk
+id_rsa*
+.env
+.env.*
+*.secret
+.aws/
+credentials
+
+# Local copy of config with the real RDS endpoint/password.
+# Workflow: keep app/config.php with placeholders in git, and put real values
+# in app/config.local.php (or edit config.php only on the server).
+app/config.local.php
+# Uncomment if you prefer to never track config.php at all:
+# app/config.php
+
+# ===== Build / packaging artifacts =====
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# ===== Load test & demo output =====
+*.log
+ab-*.txt
+results/
+screenshots/
+recordings/
+
+# ===== Database dumps (schema.sql is the source of truth) =====
+*.dump
+*-backup.sql
+dump*.sql
+
+# ===== PHP / Composer =====
+vendor/
+composer.phar
+.phpunit.result.cache
+
+# ===== Editors & IDEs =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.code-workspace
+
+# ===== OS files =====
+.DS_Store
+Thumbs.db
+desktop.ini
+Zone.Identifier
+*:Zone.Identifier
+
+# ===== Terraform / CloudFormation (if you automate the infra later) =====
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform.lock.hcl
+cdk.out/
