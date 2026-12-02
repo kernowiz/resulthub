@@ -1,32 +1,46 @@
 <?php
-// ===================== EDIT THESE 4 LINES =====================
-const DB_HOST = 'REPLACE-WITH-RDS-ENDPOINT.ap-south-1.rds.amazonaws.com';
-const DB_NAME = 'resultsdb';
-const DB_USER = 'admin';
-const DB_PASS = 'REPLACE-WITH-YOUR-DB-PASSWORD';
-// ==============================================================
+// Settings come from environment variables (Docker) and fall back to the values below (EC2).
+// ===================== EC2: EDIT THE FALLBACK VALUES =====================
+define('DB_HOST', getenv('DB_HOST') ?: 'REPLACE-WITH-RDS-ENDPOINT');
+define('DB_NAME', getenv('DB_NAME') ?: 'resultsdb');
+define('DB_USER', getenv('DB_USER') ?: 'admin');
+define('DB_PASS', getenv('DB_PASS') ?: 'REPLACE-WITH-YOUR-DB-PASSWORD');
+// =========================================================================
 
-// CPU work done per result page (simulates generating a signed grade sheet).
-// Tune so ONE request takes ~100-150 ms on a t3.micro (see "Render time" in the page footer).
-const WORK_FACTOR = 60000;
-const TOTAL_STUDENTS = 20000;
+// TLS to the database: used automatically when this CA file exists (required by RDS).
+// Set DB_SSL_CA="" to disable (e.g. a local MariaDB container).
+define('DB_SSL_CA', getenv('DB_SSL_CA') !== false ? getenv('DB_SSL_CA') : '/etc/ssl/certs/rds-global-bundle.pem');
+
+// CPU work per result page (simulates generating a signed grade sheet).
+// Tune so ONE request takes ~100-150 ms on a t3.micro (see "Render time" in the footer).
+define('WORK_FACTOR', (int)(getenv('WORK_FACTOR') ?: 60000));
+define('TOTAL_STUDENTS', 20000);
+
+// "ec2" = show instance ID/AZ from EC2 metadata; "hostname" = show container/host name
+define('SERVER_INFO', getenv('SERVER_INFO') ?: 'ec2');
 
 function db(): PDO {
     static $pdo = null;
     if ($pdo === null) {
-        $pdo = new PDO(
-            'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-            DB_USER, DB_PASS,
-            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-             PDO::ATTR_TIMEOUT => 3]
-        );
+        $opts = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                 PDO::ATTR_TIMEOUT => 3];
+        if (DB_SSL_CA !== '' && is_readable(DB_SSL_CA)) {
+            $opts[PDO::MYSQL_ATTR_SSL_CA] = DB_SSL_CA;
+        }
+        $pdo = new PDO('mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+                       DB_USER, DB_PASS, $opts);
     }
     return $pdo;
 }
 
-// Which EC2 instance served this request? (IMDSv2, local call, ~1 ms)
+// Which server answered this request?
 function server_info(): array {
+    if (SERVER_INFO !== 'ec2') {
+        $host = gethostname() ?: 'unknown';
+        return ['id' => $host, 'az' => 'docker', 'ip' => gethostbyname($host)];
+    }
+    // EC2 instance metadata (IMDSv2), a local call of about 1 ms
     $ctx = stream_context_create(['http' => ['method' => 'PUT', 'timeout' => 1,
         'header' => "X-aws-ec2-metadata-token-ttl-seconds: 60\r\n"]]);
     $tok = @file_get_contents('http://169.254.169.254/latest/api/token', false, $ctx);

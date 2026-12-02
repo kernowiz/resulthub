@@ -1,9 +1,8 @@
 #!/bin/bash
-# Run on your LAPTOP (WSL/Git Bash) or AWS CloudShell and keep it big on the projector.
-# Prints one line per second: HTTP status + response time. 000 = timed out (site is down).
+# usage: bash latency-watch.sh http://TARGET
 URL="${1:?usage: latency-watch.sh http://TARGET}"
 while true; do
-  printf '%s  ' "$(date +%H:%M:%S)"
-  curl -s -o /dev/null -m 10 -w '%{http_code}  %{time_total}s\n' "$URL/result.php?reg=random" || echo "000  TIMEOUT"
+  out=$(curl -s -o /dev/null -m 10 -w '%{http_code}  %{time_total}s' "$URL/result.php?reg=random")
+  printf '%s  %s\n' "$(date +%H:%M:%S)" "$out"
   sleep 1
 done
